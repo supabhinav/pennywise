@@ -3,7 +3,8 @@
 Each person has their own login and sees only their own records. Everything is stored in one file on the
 computer that runs it: `data/pennywise.db`. No subscription, no API key, no cloud account.
 
-**Live demo:** _coming soon_ · [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/supabhinav/pennywise)
+**Live demo:** https://pennywise-10ht.onrender.com (free plan: the first visit can take about a minute to wake up,
+sign-up needs an invite code, and records are wiped on every restart) · [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/supabhinav/pennywise)
 
 ## Screenshots
 
