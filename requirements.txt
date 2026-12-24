@@ -1,0 +1,11 @@
+anthropic>=2.25,<3
+mcp>=2.4,<3
+starlette>=1.11,<2
+uvicorn>=0.58,<1
+openpyxl>=3.1,<4
+reportlab>=4,<6
+pypdf>=6,<8
+cryptography>=44
+pytest>=9,<10
+# 0.21.0 is blocked by Windows Smart App Control (too new to be trusted yet).
+jiter==0.20.1

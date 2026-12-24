@@ -1,0 +1,5 @@
+* text=auto
+*.bat text eol=crlf
+*.traineddata binary
+money_manager/static/** -text linguist-generated
+frontend/public/ocr/** -text linguist-vendored
