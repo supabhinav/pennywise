@@ -1,4 +1,7 @@
-"""Chat with the Claude agent in a terminal:  python -m money_manager.cli"""
+"""Chat with the AI agent in a terminal:  python -m money_manager.cli
+
+Uses the free local model, or Claude with MONEY_AI=claude.
+"""
 
 import asyncio
 import getpass
@@ -24,7 +27,7 @@ async def show_tool(name: str, args: dict, ok: bool) -> None:
 async def main() -> None:
     async with money_tools() as session:
         agent = MoneyAgent(session, confirm, on_tool=show_tool)
-        print("PennyWise. Try: I spent 450 on lunch today. Type 'exit' to stop.")
+        print(f"PennyWise, using {agent.model}. Try: I spent 450 on lunch today. Type 'exit' to stop.")
         while True:
             text = await asyncio.to_thread(input, "\nYou: ")
             if text.strip().lower() in ("exit", "quit"):

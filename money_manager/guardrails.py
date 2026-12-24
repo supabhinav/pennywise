@@ -48,14 +48,21 @@ def check_input(text: str) -> str:
     return text
 
 
+def negative_amounts(text: str) -> set[float]:
+    """Amounts typed with a minus, such as -500. Dates and ranges like 12-03-2026 do not count."""
+    return {_value(m[1], None) for m in re.finditer(rf"(?<![\w.)-])[-−](?:₹|rs\.?\s?)?({_NUMBER})", text, re.I)}
+
+
 # ---------- 2. tools ----------
 
-def check_tool_call(name: str, args: dict) -> None:
+def check_tool_call(name: str, args: dict, negative: set[float] = frozenset()) -> None:
     """Raise ValueError for a call that must not run. The model sees the reason."""
     if name not in ALLOWED_TOOLS:
         raise ValueError(f"The tool {name} is not allowed.")
     if name in ("add_transaction", "update_transaction") and args.get("amount") is not None:
         rules.to_paise(args["amount"])
+        if round(float(args["amount"]), 2) in negative:
+            raise ValueError("The user wrote this amount with a minus. Save nothing and ask what they meant.")
     if name == "add_transaction":
         rules.clean_type(args.get("type"))
     if name == "delete_transactions":

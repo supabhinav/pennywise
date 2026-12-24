@@ -60,9 +60,10 @@ React pages ──► Starlette API ──► login check ──► Python modul
 | `money_manager/assistant.py` | The free assistant |
 | `money_manager/web.py` | The API and web server |
 | `money_manager/server.py` | **MCP server** with 12 tools |
-| `money_manager/agent.py`, `guardrails.py` | The optional Claude **agent** and its **guardrails** |
+| `money_manager/agent.py`, `guardrails.py` | The optional AI **agent** and its **guardrails** |
+| `money_manager/local_model.py` | Runs the agent on a free local model |
 | `frontend/` | React source; the built pages are in `money_manager/static` |
-| `evals/`, `tests/` | **Evals** for the Claude agent, and tests |
+| `evals/`, `tests/` | **Evals** for the AI agent, and tests |
 
 **Keeping users apart.** Every query is limited to the logged-in user, and the database itself refuses a record
 that points at another user's account, category or receipt. `tests/test_web.py` checks every API route without a
@@ -78,16 +79,32 @@ naive Bayes classifier. They need about a month of records to be useful.
 .venv\Scripts\python -m pytest
 ```
 
-## Optional: the Claude assistant
+## Optional: an AI model
 
-The built-in assistant is free. To use the Claude agent instead, which understands free-form questions but
-is **paid**, copy `.env.example` to `.env`, remove the `#` before `MONEY_AI=claude`, and set up access:
+The built-in assistant is free and follows rules. An AI agent understands free-form questions. There are two:
+
+**Free, on this computer.** Install [Ollama](https://ollama.com/download), then download the model (2.5 GB):
+
+```powershell
+ollama pull qwen3:4b-instruct
+```
+
+Copy `.env.example` to `.env`, remove the `#` before `MONEY_AI=local`, and restart PennyWise. No key is needed and
+nothing is sent to the internet. It needs about 4 GB of free memory, and without a graphics card an answer can take a
+minute or more. It passed 21 of the 22 test prompts
+below, but small models make more mistakes, so check what it saves. `MONEY_MODEL` picks another Ollama model that
+supports tools.
+
+**Paid: Claude.** More capable. Copy `.env.example` to `.env`, remove the `#` before `MONEY_AI=claude`, and set up
+access:
 
 - `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`
 
 Whoever owns the key pays for all users, and chat messages plus the records they need are sent to the Claude
-API. Guardrails block card numbers, ask before deleting or saving large amounts, and hide any ₹ figure that is
-in no tool result. Score it with 22 test prompts, on temporary data, for a small cost:
+API.
+
+For both, guardrails block card numbers, ask before deleting or saving large amounts, and hide any ₹ figure that is
+in no tool result. Score the chosen model with 22 test prompts, on temporary data (Claude costs a little):
 
 ```powershell
 .venv\Scripts\python evals\run_evals.py

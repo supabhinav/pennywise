@@ -4,7 +4,7 @@
     python evals/run_evals.py balance     only cases whose id contains "balance"
 
 Each case gets its own temporary database, so your real data is never touched.
-This calls the Claude API and costs a little money. It exits with 1 if any check fails.
+It uses the free local model, or with MONEY_AI=claude the Claude API, which costs a little money. It exits with 1 if any check fails.
 """
 
 import asyncio
@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from money_manager import auth, db  # noqa: E402
-from money_manager.agent import AgentError, MoneyAgent, load_env, money_tools  # noqa: E402
+from money_manager.agent import AgentError, MoneyAgent, ai_mode, load_env, money_tools  # noqa: E402
 from money_manager.guardrails import Blocked, money_in_text  # noqa: E402
 
 PARALLEL = 4
@@ -130,7 +130,7 @@ async def main() -> int:
     if not cases:
         print(f"No case id contains {wanted!r}.")
         return 1
-    slots, started = asyncio.Semaphore(PARALLEL), time.monotonic()
+    slots, started = asyncio.Semaphore(PARALLEL if ai_mode() == "claude" else 1), time.monotonic()
 
     async def limited(case):
         async with slots:

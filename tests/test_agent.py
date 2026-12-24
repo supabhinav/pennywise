@@ -9,7 +9,7 @@ from conftest import FakeClaude, call
 import run_evals
 from money_manager import db
 from money_manager.agent import AgentError, MoneyAgent, money_tools
-from money_manager.guardrails import Blocked
+from money_manager.guardrails import Blocked, negative_amounts
 
 
 def chat(client, *messages, yes=False):
@@ -59,6 +59,20 @@ def test_bad_tool_calls_come_back_as_errors():
     chat(client, "hello")
     assert [r["is_error"] for r in tool_results(client)] == [True, True, True]
     assert db.list_transactions()["count"] == 0
+
+
+def test_minus_sign_is_never_dropped():
+    client = FakeClaude([call("add_transaction", type="expense", amount=500, category="food")], "What did you mean?")
+    chat(client, "Add -500 for food")
+    assert tool_results(client)[0]["is_error"] and db.list_transactions()["count"] == 0
+    assert "2026-02-01 to 2026-02-28" in client.requests[0]["messages"][0]["content"]
+
+
+@pytest.mark.parametrize("text, found", [
+    ("Add -500 for food", {500}), ("-₹1,200.50 rent", {1200.5}), ("on 12-03-2026 I paid 40", set()),
+    ("2026-03-12 tea 20", set()), ("between 100-200", set()), ("Food - 500", set())])
+def test_negative_amounts(text, found):
+    assert negative_amounts(text) == found
 
 
 def test_invented_figure_is_corrected_once():

@@ -28,7 +28,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from . import auth, db, files, groups, insights, online, planning, rules, statements
-from .agent import AgentError, MoneyAgent, load_env, money_tools
+from .agent import AgentError, MoneyAgent, ai_mode, load_env, money_tools
 from .assistant import FreeAssistant
 from .guardrails import Blocked
 
@@ -163,7 +163,7 @@ async def session_state(request):
         with db.as_user(session["id"]):
             planning.run_due()
             return {"user": {**auth.profile(), "id": session["id"]}, "locked": False, "today": rules.today().isoformat(),
-                    "assistant": "claude" if request.app.state.claude else "free",
+                    "assistant": request.app.state.ai,
                     "methods": rules.METHODS, "account_kinds": rules.ACCOUNT_KINDS, "currencies": rules.CURRENCIES}
 
     return JSONResponse(await run_in_threadpool(work))
@@ -240,9 +240,9 @@ def backup():
 class Chat:
     """One user's conversation, one message at a time."""
 
-    def __init__(self, user, claude, client=None):
-        self.user, self.claude = user, claude
-        self.agent = MoneyAgent(None, self.confirm, client, self.on_tool) if claude else FreeAssistant(self.confirm, self.on_tool)
+    def __init__(self, user, mode, client=None):
+        self.user, self.mode = user, mode
+        self.agent = MoneyAgent(None, self.confirm, client, self.on_tool) if mode != "free" else FreeAssistant(self.confirm, self.on_tool)
         self.lock = asyncio.Lock()
         self.events = None
         self.pending = {}  # confirmation id -> future
@@ -291,7 +291,7 @@ class Chat:
             except (Blocked, AgentError) as error:
                 return {"type": "error", "text": str(error)}
 
-        if not self.claude:
+        if self.mode == "free":
             return await reply()
         async with money_tools() as self.agent.session:  # this user's own MCP server
             return await reply()
@@ -300,7 +300,7 @@ class Chat:
 def _chat(request, user) -> Chat:
     state = request.app.state
     if user not in state.chats:
-        state.chats[user] = Chat(user, state.claude, state.client)
+        state.chats[user] = Chat(user, state.ai, state.client)
     return state.chats[user]
 
 
@@ -414,7 +414,7 @@ def routes() -> list:
 
 
 def create_app(client=None, hosts=(), public=None, invite=None) -> Starlette:
-    """The paid Claude assistant is used only when the owner asks for it with MONEY_AI=claude."""
+    """MONEY_AI=local uses a free AI model on this computer. The paid Claude one needs MONEY_AI=claude."""
     errors = (HTTPException, ValueError, PermissionError, auth.TooMany)
     app = Starlette(
         routes=routes(), exception_handlers=dict.fromkeys(errors, show_error),
@@ -422,7 +422,7 @@ def create_app(client=None, hosts=(), public=None, invite=None) -> Starlette:
                     Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", *hosts, *([public] if public else [])])])
     app.state.public, app.state.invite = public, invite
     app.state.client, app.state.chats = client, {}
-    app.state.claude = client is not None or os.environ.get("MONEY_AI", "").lower() == "claude"
+    app.state.ai = "claude" if client is not None else ai_mode()
     return app
 
 

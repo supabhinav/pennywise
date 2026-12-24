@@ -1,4 +1,4 @@
-"""The agent: a tool-use loop between Claude and the MCP server, with guardrails."""
+"""The agent: a tool-use loop between an AI model and the MCP server, with guardrails."""
 
 import json
 import os
@@ -6,12 +6,14 @@ import sys
 from collections.abc import Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 import anthropic
 from mcp import ClientSession, MCPError, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from . import db, guardrails, rules
+from .local_model import DEFAULT_LOCAL_MODEL, AgentError, LocalModel
 
 DEFAULT_MODEL = "claude-opus-5-6"
 
@@ -35,10 +37,6 @@ investment advice, in one sentence.
 Reply in one to three short sentences of plain text, or a short list when showing several items."""
 
 
-class AgentError(Exception):
-    """Something went wrong. The message is safe to show to the user."""
-
-
 @dataclass
 class Turn:
     text: str
@@ -58,6 +56,12 @@ def load_env() -> None:
         value = value.strip().strip("\"'")
         if sep and value and not key.lstrip().startswith("#"):
             os.environ.setdefault(key.strip(), value)
+
+
+def ai_mode() -> str:
+    """Which assistant the owner chose with MONEY_AI: "free" (built-in rules), "local" or "claude"."""
+    mode = os.environ.get("MONEY_AI", "").strip().lower()
+    return mode if mode in ("local", "claude") else "free"
 
 
 @asynccontextmanager
@@ -82,8 +86,10 @@ class MoneyAgent:
         self.session = session
         self.confirm = confirm      # asks the user yes or no
         self.on_tool = on_tool      # told about each tool call, for display
-        self.client = client or anthropic.AsyncAnthropic()
-        self.model = os.environ.get("MONEY_MODEL") or DEFAULT_MODEL
+        # The paid model is used only when it was asked for by name.
+        local = client is None and ai_mode() != "claude"
+        self.client = client or (LocalModel() if local else anthropic.AsyncAnthropic())
+        self.model = os.environ.get("MONEY_MODEL") or (DEFAULT_LOCAL_MODEL if local else DEFAULT_MODEL)
         self.tools = None
         self.reset()
 
@@ -97,7 +103,11 @@ class MoneyAgent:
         start, known = len(self.messages), set(self.known)
         self.known |= guardrails.numbers_in_text(text)
         # The date goes in the message, not the system prompt, so earlier context never changes.
-        self.messages.append({"role": "user", "content": f"[Today is {rules.today():%A %Y-%m-%d}]\n{text}"})
+        today = rules.today()
+        last = today.replace(day=1) - timedelta(days=1)
+        self.negative = guardrails.negative_amounts(text)
+        self.messages.append({"role": "user", "content": (
+            f"[Today is {today:%A %Y-%m-%d}. Last month was {last:%Y-%m}-01 to {last:%Y-%m-%d}]\n{text}")})
         try:
             return await self._run()
         except BaseException:
@@ -147,7 +157,7 @@ class MoneyAgent:
         try:
             if rounds > guardrails.MAX_ROUNDS or len(turn.tool_calls) >= guardrails.MAX_TOOL_CALLS:
                 raise ValueError("Tool limit reached. Do not call more tools; tell the user what is done and what is not.")
-            guardrails.check_tool_call(block.name, args)
+            guardrails.check_tool_call(block.name, args, self.negative)
             reason = guardrails.confirm_reason(block.name, args)
             if reason and not await self.confirm(reason, await self._details(block.name, args)):
                 raise ValueError("The user declined this action. Nothing was changed.")
@@ -156,6 +166,8 @@ class MoneyAgent:
             ok = True
         except ValueError as error:
             result, ok = f"Error: {error}", False
+        except (KeyError, TypeError) as error:  # small models sometimes leave out a value
+            result, ok = f"Error: a value is missing or has the wrong type: {error}", False
         turn.tool_calls.append({"name": block.name, "args": args, "ok": ok})
         await self.on_tool(block.name, args, ok)
         return {"type": "tool_result", "tool_use_id": block.id, "content": result, "is_error": not ok}
