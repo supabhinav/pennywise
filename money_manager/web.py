@@ -438,10 +438,27 @@ def lan_address() -> str | None:
     return address if private else None
 
 
+def cloud(port: int) -> None:
+    """Run on a hosting service (Render, Railway, a VPS) behind its https proxy.
+
+    MONEY_PUBLIC_HOST is the site's address, such as pennywise.onrender.com. MONEY_INVITE, if set,
+    is the code people need to create an account; without it anyone who finds the site can sign up.
+    """
+    public = (os.environ.get("MONEY_PUBLIC_HOST") or os.environ.get("RENDER_EXTERNAL_HOSTNAME") or "").strip().lower()
+    if not public:
+        raise SystemExit("Set MONEY_PUBLIC_HOST to the site's address, such as pennywise.onrender.com.")
+    invite = (os.environ.get("MONEY_INVITE") or "").strip().upper() or None
+    print(f"PennyWise is running for https://{public}\nData: {db.db_path()}", flush=True)
+    uvicorn.run(create_app(public=public, invite=invite), host="0.0.0.0", port=port, log_level="warning",
+                server_header=False, proxy_headers=True, forwarded_allow_ips="*")
+
+
 def main() -> None:
     load_env()
     os.environ.pop("MONEY_USER", None)  # here, only a login decides who the user is
-    port = int(os.environ.get("MONEY_PORT") or 8765)
+    port = int(os.environ.get("MONEY_PORT") or os.environ.get("PORT") or 8765)
+    if os.environ.get("MONEY_CLOUD") == "1":
+        return cloud(port)
     if os.environ.get("MONEY_ONLINE") == "1":
         return online.run(create_app, port)
     lan = lan_address() if os.environ.get("MONEY_LAN") == "1" else None
