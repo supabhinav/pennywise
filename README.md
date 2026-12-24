@@ -3,6 +3,20 @@
 Each person has their own login and sees only their own records. Everything is stored in one file on the
 computer that runs it: `data/pennywise.db`. No subscription, no API key, no cloud account.
 
+**Live demo:** _coming soon_ · [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/supabhinav/pennywise)
+
+## Screenshots
+
+| Dashboard | Transactions |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.jpg) | ![Transactions](docs/screenshots/transactions.jpg) |
+| **Budgets** | **Reports** |
+| ![Budgets](docs/screenshots/budgets.jpg) | ![Reports](docs/screenshots/reports.jpg) |
+| **Insights** | |
+| ![Insights](docs/screenshots/insights.jpg) | |
+
+_Sample data, not real records._
+
 ## Start it
 
 Double-click `start.bat`. The first run installs the packages, then http://127.0.0.1:8765 opens. You need
@@ -17,6 +31,13 @@ allow private networks only. The connection is not encrypted, so use it only on 
 `start-online.bat`. It shows a fixed `https://….ts.net` address and an invite code. Anyone with the address can see
 the login page, but only people with the code can create an account. The data stays on this computer, so it must be
 on, and closing the window takes PennyWise offline. Use strong passwords, and download backups.
+
+**On a hosting service (Render).** Click **Deploy to Render** above, or create a Blueprint from this repo:
+`render.yaml` sets everything up. It runs with `MONEY_CLOUD=1`, listens on `$PORT`, and asks for an invite code at
+sign-up (Render generates `MONEY_INVITE`; read it under the service's **Environment** tab). On the free plan the disk
+is not kept, so all records are wiped whenever the service restarts or is redeployed: treat it as a demo. For real
+use, pick a paid plan with a disk and point `MONEY_DB` at it (see the comments in `render.yaml`). The same mode works
+on any host that gives the app an https address: set `MONEY_CLOUD=1`, `MONEY_PUBLIC_HOST` and, ideally, `MONEY_INVITE`.
 
 ## What it does
 

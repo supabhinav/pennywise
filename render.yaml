@@ -1,0 +1,26 @@
+# One-click hosting on Render: https://render.com/deploy?repo=https://github.com/supabhinav/pennywise
+# The free plan has no lasting disk: records are wiped when the service restarts or is redeployed.
+# For real use, choose a paid plan and uncomment the disk below, or run PennyWise at home (README).
+services:
+  - type: web
+    name: pennywise
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m money_manager.web
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.5
+      - key: MONEY_CLOUD
+        value: "1"
+      - key: MONEY_NO_BROWSER
+        value: "1"
+      # Ask for an invite code at sign-up. Render makes a random one; read it under Environment.
+      - key: MONEY_INVITE
+        generateValue: true
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # and add:  - key: MONEY_DB  value: /var/data/pennywise.db
