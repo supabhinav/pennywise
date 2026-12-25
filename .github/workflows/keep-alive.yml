@@ -1,0 +1,20 @@
+# Opens the live demo every 10 minutes so Render's free plan does not put it to sleep
+# (a sleeping app takes about a minute to open, and loses its records).
+# GitHub may run it a few minutes late, and pauses it after 60 days without activity in the
+# repo: re-enable it under Actions. Delete this file to stop it.
+name: Keep the live demo awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the site
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 20 --max-time 120 -o /dev/null -w "HTTP %{http_code} in %{time_total}s\n" https://pennywise-10ht.onrender.com/api/session
