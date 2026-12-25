@@ -1,7 +1,7 @@
 # Opens the live demo every 10 minutes so Render's free plan does not put it to sleep
 # (a sleeping app takes about a minute to open, and loses its records).
 # GitHub may run it a few minutes late, and pauses it after 60 days without activity in the
-# repo: re-enable it under Actions. Delete this file to stop it.
+# repo: re-enable it under Actions, or run it by hand there. Delete this file to stop it.
 name: Keep the live demo awake
 
 on:
