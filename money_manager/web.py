@@ -27,7 +27,7 @@ from starlette.responses import FileResponse, JSONResponse, Response, StreamingR
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import auth, db, files, groups, insights, online, planning, rules, statements
+from . import auth, db, files, groups, insights, notebook, online, planning, rules, statements
 from .agent import AgentError, MoneyAgent, ai_mode, load_env, money_tools
 from .assistant import FreeAssistant
 from .guardrails import Blocked
@@ -393,6 +393,9 @@ def routes() -> list:
         post("/api/bills/{id:int}/pay", planning.pay_bill), post("/api/bills/{id:int}/active", planning.set_recurring_active),
         *crud("/api/goals", planning.get_goals, planning.add_goal, planning.update_goal, planning.delete_goal),
         post("/api/goals/{id:int}/add", planning.add_to_goal),
+        *crud("/api/notes", notebook.get_notes, notebook.add_note, notebook.update_note, notebook.delete_note),
+        Route("/api/notes/{id:int}", api(notebook.get_note)),
+        post("/api/notes/{id:int}/rows", notebook.note_rows), post("/api/notes/{id:int}/budgets", notebook.apply_plan),
         *crud("/api/groups", groups.get_groups, groups.create_group, None, groups.delete_group),
         post("/api/groups/preview", groups.preview_group), post("/api/groups/join", groups.join_group),
         post("/api/groups/{id:int}/leave", groups.leave_group),

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeftRight, BarChart3, Bell, CalendarClock, LayoutDashboard, Lightbulb, Lock, LogOut, Menu, MessageCircle, PiggyBank,
+  ArrowLeftRight, BarChart3, Bell, CalendarClock, LayoutDashboard, Lightbulb, Lock, LogOut, Menu, MessageCircle, NotebookPen, PiggyBank,
   Receipt, Settings as Cog, Tags, Target, Users, Wallet, X,
 } from 'lucide-react'
 import { post } from './api'
@@ -12,6 +12,7 @@ import Categories from './pages/Categories'
 import Budgets from './pages/Budgets'
 import Bills from './pages/Bills'
 import Goals from './pages/Goals'
+import Notebook from './pages/Notebook'
 import Reports from './pages/Reports'
 import Insights from './pages/Insights'
 import Import from './pages/Import'
@@ -22,7 +23,7 @@ import Onboarding from './pages/Onboarding'
 
 const MENU = [
   ['', [['dashboard', 'Dashboard', LayoutDashboard, Dashboard], ['transactions', 'Transactions', ArrowLeftRight, Transactions], ['accounts', 'Accounts', Wallet, Accounts], ['categories', 'Categories', Tags, Categories]]],
-  ['Plan', [['budgets', 'Budgets', PiggyBank, Budgets], ['bills', 'Bills and loans', CalendarClock, Bills], ['goals', 'Savings goals', Target, Goals], ['groups', 'Groups', Users, Groups]]],
+  ['Plan', [['budgets', 'Budgets', PiggyBank, Budgets], ['bills', 'Bills and loans', CalendarClock, Bills], ['goals', 'Savings goals', Target, Goals], ['notebook', 'Notebook', NotebookPen, Notebook], ['groups', 'Groups', Users, Groups]]],
   ['Understand', [['reports', 'Reports', BarChart3, Reports], ['insights', 'Insights', Lightbulb, Insights], ['assistant', 'Assistant', MessageCircle, Assistant], ['import', 'Scan and import', Receipt, Import]]],
 ]
 const PAGES = Object.fromEntries([...MENU.flatMap(([, items]) => items), ['settings', 'Settings', Cog, Settings]].map((p) => [p[0], p]))

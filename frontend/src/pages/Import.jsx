@@ -112,7 +112,7 @@ function Messages({ onFound }) {
   )
 }
 
-function Review({ found, onDone }) {
+export function Review({ found, onDone }) {
   const { money, save, today } = useApp()
   const categories = useData('categories')
   const accounts = useData('accounts')?.accounts.filter((a) => !a.archived)

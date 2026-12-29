@@ -220,7 +220,7 @@ _TABLES = {
     "accounts": {}, "categories": {}, "receipts": {}, "recurring": {"account_id": "accounts"},
     "transactions": {"account_id": "accounts", "receipt_id": "receipts", "recurring_id": "recurring"},
     "transfers": {"from_id": "accounts", "to_id": "accounts"}, "budgets": {}, "goals": {},
-    "goal_entries": {"goal_id": "goals"}}
+    "goal_entries": {"goal_id": "goals"}, "notes": {}}
 
 
 def backup() -> dict:
@@ -247,7 +247,8 @@ def _check_restored(name: str, row: dict) -> None:
         if key in ("date", "next_date", "since", "deadline") and value is not None:
             rules.clean_date(value, allow_future=True)
     choices = {"accounts": ("kind", rules.ACCOUNT_KINDS), "transactions": ("method", rules.METHODS),
-               "recurring": ("frequency", planning.FREQUENCIES), "budgets": ("period", db.BUDGET_PERIODS)}
+               "recurring": ("frequency", planning.FREQUENCIES), "budgets": ("period", db.BUDGET_PERIODS),
+               "notes": ("kind", ("log", "plan"))}
     if name in choices:
         rules.clean_choice(name, row.get(choices[name][0]), choices[name][1])
     if name == "categories":

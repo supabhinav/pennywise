@@ -13,8 +13,8 @@ sign-up needs an invite code, and records are wiped on every restart) · [![Depl
 | ![Dashboard](docs/screenshots/dashboard.jpg) | ![Transactions](docs/screenshots/transactions.jpg) |
 | **Budgets** | **Reports** |
 | ![Budgets](docs/screenshots/budgets.jpg) | ![Reports](docs/screenshots/reports.jpg) |
-| **Insights** | |
-| ![Insights](docs/screenshots/insights.jpg) | |
+| **Insights** | **Notebook** |
+| ![Insights](docs/screenshots/insights.jpg) | ![Notebook](docs/screenshots/notebook.jpg) |
 
 _Sample data, not real records._
 
@@ -50,6 +50,7 @@ on any host that gives the app an https address: set `MONEY_CLOUD=1`, `MONEY_PUB
 | Budgets | Weekly, monthly, yearly, per category or total, carry-forward, warnings at 80, 90 and 100% |
 | Bills | Reminders, automatic recording, payment history, EMI and loan balance |
 | Goals | Target, deadline, progress, monthly amount needed |
+| Notebook | Notes written like on paper, one item per line (`Milk 60`, `Rent 12,000`, `1.2k`); an expense log saves its lines as transactions after a review, a budget plan shows planned against spent and becomes monthly budgets |
 | Groups | Shared expenses, equal or exact splits, settling up, joining with a code |
 | Reports | Week, month, year, April to March financial year, custom; PDF, Excel, CSV |
 | Insights | Month-end and next-month forecast, unusual expenses, saving tips |
@@ -76,6 +77,7 @@ React pages ──► Starlette API ──► login check ──► Python modul
 | `money_manager/auth.py` | Passwords, sessions, recovery codes, PIN |
 | `money_manager/planning.py` | Recurring payments, loans, goals, alerts |
 | `money_manager/groups.py` | Shared expenses |
+| `money_manager/notebook.py` | Notebook notes, reading amounts from lines, plans to budgets |
 | `money_manager/insights.py` | Reports, forecast, unusual spending, category suggestions |
 | `money_manager/files.py` | Receipts, exports, backups |
 | `money_manager/statements.py` | Statements and bank SMS |
