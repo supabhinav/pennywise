@@ -6,3 +6,6 @@ data/
 evals/results/
 node_modules/
 .claude/
+
+# Personal study notes, kept out of the repo
+docs/study-guide/

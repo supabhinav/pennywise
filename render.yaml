@@ -1,4 +1,4 @@
-# One-click hosting on Render: https://render.com/deploy?repo=https://github.com/supabhinav/pennywise
+# Hosting on Render as a Blueprint.
 # The free plan has no lasting disk: records are wiped when the service restarts or is redeployed.
 # For real use, choose a paid plan and uncomment the disk below, or run PennyWise at home (README).
 services:

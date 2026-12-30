@@ -4,7 +4,7 @@ Each person has their own login and sees only their own records. Everything is s
 computer that runs it: `data/pennywise.db`. No subscription, no API key, no cloud account.
 
 **Live demo:** https://pennywise-10ht.onrender.com (free plan: the first visit can take about a minute to wake up,
-sign-up needs an invite code, and records are wiped on every restart) · [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/supabhinav/pennywise)
+sign-up needs an invite code, and records are wiped on every restart)
 
 ## Screenshots
 
@@ -33,7 +33,7 @@ allow private networks only. The connection is not encrypted, so use it only on 
 the login page, but only people with the code can create an account. The data stays on this computer, so it must be
 on, and closing the window takes PennyWise offline. Use strong passwords, and download backups.
 
-**On a hosting service (Render).** Click **Deploy to Render** above, or create a Blueprint from this repo:
+**On a hosting service (Render).** Create a Blueprint from this repo:
 `render.yaml` sets everything up. It runs with `MONEY_CLOUD=1`, listens on `$PORT`, and asks for an invite code at
 sign-up (Render generates `MONEY_INVITE`; read it under the service's **Environment** tab). On the free plan the disk
 is not kept, so all records are wiped whenever the service restarts or is redeployed: treat it as a demo. For real
